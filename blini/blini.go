@@ -31,7 +31,6 @@ var (
 
 func main() {
 	flag.Parse()
-	debug.SetGCPercent(20)
 
 	if experimental {
 		fmt.Fprintln(os.Stderr, "Hash type:", reflect.TypeFor[hashType]())
@@ -59,6 +58,7 @@ func main() {
 	}
 }
 
+// Initializes optional flags.
 func init() {
 	if withDump {
 		flag.BoolVar(&dump, "d", false,
@@ -67,5 +67,12 @@ func init() {
 	if withIgnoreShort {
 		flag.BoolVar(&ignoreShort, "ignore-too-short", false,
 			"Ignore sequences that are too short, rather than err")
+	}
+}
+
+// Sets a default GOGC of 20, triggering the GC when memory increases by 20%.
+func init() {
+	if _, ok := os.LookupEnv("GOGC"); !ok {
+		debug.SetGCPercent(20)
 	}
 }
