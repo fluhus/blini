@@ -25,7 +25,7 @@ func mainCluster() error {
 		return fmt.Errorf("flag -u is for search, not for clustering")
 	}
 
-	db, err := libblini.ReadDataset[hashType](*qFile, *scale, true, ignoreShort)
+	db, err := libblini.ReadDataset[hashType](*qFile, *scale, true, ignoreShort, groupRE)
 	if err != nil {
 		return err
 	}

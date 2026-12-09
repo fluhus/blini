@@ -23,7 +23,7 @@ func mainSearch() error {
 	fmt.Fprintln(os.Stderr, "----------------")
 	fmt.Fprintln(os.Stderr, "SEARCH OPERATION")
 	fmt.Fprintln(os.Stderr, "----------------")
-	db, err := libblini.ReadDataset[hashType](*rFile, *scale, true, ignoreShort)
+	db, err := libblini.ReadDataset[hashType](*rFile, *scale, true, ignoreShort, groupRE)
 	if err != nil {
 		return err
 	}

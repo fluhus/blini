@@ -5,30 +5,35 @@ import (
 	"io"
 	"iter"
 	"os"
+	"regexp"
 	"strings"
 
 	"github.com/fluhus/biostuff/formats/fasta"
 	"github.com/fluhus/blini/sketching"
 	"github.com/fluhus/gostuff/aio"
 	"github.com/fluhus/gostuff/bnry"
+	"github.com/fluhus/gostuff/iterx"
 	"github.com/fluhus/gostuff/ptimer"
 	"github.com/fluhus/gostuff/sets"
+	"github.com/fluhus/gostuff/snm"
 	"golang.org/x/exp/constraints"
+	"golang.org/x/exp/maps"
 )
 
 // ReadDataset reads a sketch dataset from a file.
 // Reads pre-sketched data if the file ends with .blini,
 // otherwise treats the data as fasta and sketches it.
 func ReadDataset[T constraints.Unsigned](
-	file string, scale uint64, index bool, ignoreShort bool) (*Dataset[T], error) {
+	file string, scale uint64, index bool, ignoreShort bool,
+	groupRE *regexp.Regexp) (*Dataset[T], error) {
 	var d *Dataset[T]
 	var err error
 	if strings.HasSuffix(file, indexSuffix) {
 		fmt.Fprintln(os.Stderr, "Reading prepared sketches")
-		d, err = collectSketches(readSketches[T](file), index, ignoreShort)
+		d, err = collectSketches(groupSketches(readSketches[T](file), groupRE), index, ignoreShort)
 	} else {
 		fmt.Fprintln(os.Stderr, "Sketching reference sequences")
-		d, err = collectSketches(sketchFile[T](file, scale), index, ignoreShort)
+		d, err = collectSketches(groupSketches(sketchFile[T](file, scale), groupRE), index, ignoreShort)
 	}
 	if err != nil {
 		return nil, err
@@ -38,7 +43,8 @@ func ReadDataset[T constraints.Unsigned](
 
 // CreateSketchFile sketches a fasta file and outputs the sketches into a file.
 func CreateSketchFile[T constraints.Unsigned](
-	inFile, outFile string, scale uint64, ignoreShort bool) error {
+	inFile, outFile string, scale uint64, ignoreShort bool,
+	groupRE *regexp.Regexp) error {
 	var out io.Writer
 	if outFile == "" {
 		fmt.Fprintln(os.Stderr, "No output")
@@ -65,7 +71,7 @@ func CreateSketchFile[T constraints.Unsigned](
 		})
 	}
 	defer pt.Done()
-	for s, err := range sketchFile[T](inFile, scale) {
+	for s, err := range groupSketches(sketchFile[T](inFile, scale), groupRE) {
 		if err != nil {
 			return err
 		}
@@ -200,4 +206,66 @@ func collectSketches[T constraints.Unsigned](
 		pt.Done()
 	}
 	return d, nil
+}
+
+// Combines consecutive sketches that have the same match with re.
+// Hashes are united, the name is the match.
+func groupSketches[T constraints.Unsigned](
+	sketches iter.Seq2[Sketch[T], error], re *regexp.Regexp,
+) iter.Seq2[Sketch[T], error] {
+	if re == nil {
+		return sketches
+	}
+	grouped := iterx.NewUnreader2(sketches).GroupBy(
+		func(oldT Sketch[T], oldS error, newT Sketch[T], newS error) bool {
+			if oldS != nil || newS != nil {
+				return false
+			}
+			return findString(re, oldT.name) == findString(re, newT.name)
+		})
+	return func(yield func(Sketch[T], error) bool) {
+		for g := range grouped {
+			var gs Sketch[T]
+			var h sets.Set[T]
+			first := true
+			for s, err := range g {
+				if err != nil {
+					yield(Sketch[T]{}, err)
+					return
+				}
+				if first {
+					gs = s
+					first = false
+					continue
+				}
+				if h == nil { // Only initialize set if group is more than one.
+					h = sets.Of(gs.h...)
+				}
+				h.Add(s.h...)
+				gs.ln += s.ln
+				// TODO(amit): Handle when scales don't match.
+			}
+			// TODO(amit): Handle when name doesn't match regex.
+			gs.name = findString(re, gs.name)
+			if h != nil {
+				gs.h = snm.Sorted(maps.Keys(h))
+			}
+			if !yield(gs, nil) {
+				return
+			}
+		}
+	}
+}
+
+// Returns the first matching capturing group,
+// or the entire match if there are no capturing groups.
+func findString(re *regexp.Regexp, s string) string {
+	m := re.FindStringSubmatch(s)
+	if len(m) == 0 { // No match.
+		return ""
+	}
+	if len(m) == 1 { // No capturing groups.
+		return m[0]
+	}
+	return m[1] // First capturing group.
 }

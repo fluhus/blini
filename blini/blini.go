@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"regexp"
 	"runtime/debug"
 )
 
@@ -25,6 +26,7 @@ var (
 
 	dump        bool // An optional flag.
 	ignoreShort bool // An optional flag.
+	groupRE     *regexp.Regexp
 
 	version = "development version"
 )
@@ -67,6 +69,17 @@ func init() {
 	if withIgnoreShort {
 		flag.BoolVar(&ignoreShort, "ignore-too-short", false,
 			"Ignore sequences that are too short, rather than err")
+	}
+	if withGrouping {
+		flag.Func("g", "Group sequences by this `regular-expression`",
+			func(s string) error {
+				re, err := regexp.Compile(s)
+				if err != nil {
+					return err
+				}
+				groupRE = re
+				return nil
+			})
 	}
 }
 
