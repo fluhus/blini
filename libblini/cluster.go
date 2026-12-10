@@ -18,6 +18,8 @@ import (
 // with minSim as the minimal similarity between each element and the cluster's
 // representative.
 // contn is whether containment should be checked rather than full match.
+//
+// Returns the cluster membership, sorted.
 func (d *Dataset[T]) Cluster(minSim float64, contn bool) [][]int {
 	perm := sortedPerm(d.Len(), func(a, b int) int {
 		return cmp.Compare(d.Sketch(b).Len(), d.Sketch(a).Len())

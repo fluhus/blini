@@ -13,6 +13,7 @@ type Sketch[T constraints.Unsigned] struct {
 	ln    int    // Sequence length.
 	name  string // Sequence name.
 	scale uint64 // Kmer selection scale.
+	nseq  int    // Number of input sequences grouped into this sketch.
 }
 
 // Hashes returns an iterator of this sketch's elements.
@@ -34,6 +35,11 @@ func (s *Sketch[T]) Name() string {
 // (one out of how many hashes are used).
 func (s *Sketch[T]) Scale() uint64 {
 	return s.scale
+}
+
+// NSeq returns the number of input sequences grouped into this sketch
+func (s *Sketch[T]) NSeq() int {
+	return s.nseq
 }
 
 // Similarity returns an estimation of average nucleotide identity (ANI)

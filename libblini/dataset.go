@@ -23,6 +23,7 @@ type Dataset[T constraints.Unsigned] struct {
 	scale    uint64              // Kmer selection scale.
 	idx      *sketching.Index[T] // Search index.
 	ignored  sets.Set[int]       // Serial numbers of ignored sequences.
+	nseq     []int               // Number of input sequences grouped into each sketch.
 }
 
 // SearchResult is a single match between a query and a reference sequence.
@@ -69,6 +70,7 @@ func (d *Dataset[T]) Sketch(i int) *Sketch[T] {
 		ln:    d.lens[i],
 		name:  d.names[i],
 		scale: d.scale,
+		nseq:  d.nseq[i],
 	}
 }
 

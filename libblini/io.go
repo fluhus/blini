@@ -109,6 +109,7 @@ func sketchFile[T constraints.Unsigned](
 			e.ln = len(fa.Sequence)
 			e.name = string(fa.Name)
 			e.scale = scale
+			e.nseq = 1
 			if !yield(e, nil) {
 				return
 			}
@@ -136,6 +137,7 @@ func readSketches[T constraints.Unsigned](file string) iter.Seq2[Sketch[T], erro
 				yield(Sketch[T]{}, err)
 				return
 			}
+			e.nseq = 1
 			if !yield(e, nil) {
 				return
 			}
@@ -180,6 +182,7 @@ func collectSketches[T constraints.Unsigned](
 				d.lens = append(d.lens, 0)
 				d.names = append(d.names, "")
 				d.ignored.Add(len(d.sketches) - 1)
+				d.nseq = append(d.nseq, 0)
 				pt.Inc()
 				continue
 			}
@@ -193,6 +196,7 @@ func collectSketches[T constraints.Unsigned](
 		d.sketches = append(d.sketches, s.h)
 		d.lens = append(d.lens, s.ln)
 		d.names = append(d.names, s.name)
+		d.nseq = append(d.nseq, s.nseq)
 		if index {
 			d.idx.Add(s.h, len(d.sketches)-1)
 		}
@@ -243,6 +247,7 @@ func groupSketches[T constraints.Unsigned](
 				}
 				h.Add(s.h...)
 				gs.ln += s.ln
+				gs.nseq++
 				// TODO(amit): Handle when scales don't match.
 			}
 			// TODO(amit): Handle when name doesn't match regex.
