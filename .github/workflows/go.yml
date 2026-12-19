@@ -40,10 +40,14 @@ jobs:
         go install ./blini
         bash testdata/run_blini.sh 2
         go run ./testdata/test
+        go run ./testdata/test/dump
 
     - name: Run Test Data (experimental)
       run: |
         rm -fr tmp
         go install -tags blinix ./blini
-        bash testdata/run_blini.sh 2
+        bash testdata/run_blini.sh x
         go run ./testdata/test
+        go run ./testdata/test/dump
+        go run ./testdata/test/searchg
+        go run ./testdata/test/clusterg
