@@ -228,7 +228,7 @@ We'll use
 as the reference.
 
 Pre-sketch the reference - not mandatory but recommended for big datasets.
-We will use a scale of 200 rather than the default 100
+We will use a scale of 200 rather than the default 40
 so the big reference can fit within a personal computer's RAM.
 This one-time preprocessing might take about an hour.
 
