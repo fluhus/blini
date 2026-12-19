@@ -9,6 +9,7 @@ import (
 	"github.com/fluhus/biostuff/formats/fasta"
 	"github.com/fluhus/blini/paper/simul"
 	"github.com/fluhus/gostuff/aio"
+	"github.com/fluhus/gostuff/snm"
 )
 
 const (
@@ -23,6 +24,12 @@ func main() {
 		panic(err)
 	}
 	if err := genDumpData(); err != nil {
+		panic(err)
+	}
+	if err := genGroupSearchData(); err != nil {
+		panic(err)
+	}
+	if err := genGroupClusterData(); err != nil {
 		panic(err)
 	}
 }
@@ -59,17 +66,7 @@ func genClustData() error {
 
 	shuffle(fas)
 
-	fout, err := aio.Create(outDir + "/clust.fa.zst")
-	if err != nil {
-		return err
-	}
-	defer fout.Close()
-	for _, fa := range fas {
-		if err := fa.Write(fout); err != nil {
-			return err
-		}
-	}
-	return nil
+	return writeFasta(fas, outDir+"/clust.fa.zst")
 }
 
 // Generates dummy data for testing the search function.
@@ -117,28 +114,10 @@ func genSearchData() error {
 	shuffle(refs)
 	shuffle(queries)
 
-	rout, err := aio.Create(outDir + "/refs.fa.zst")
-	if err != nil {
+	if err := writeFasta(refs, outDir+"/refs.fa.zst"); err != nil {
 		return err
 	}
-	defer rout.Close()
-	for _, fa := range refs {
-		if err := fa.Write(rout); err != nil {
-			return err
-		}
-	}
-
-	qout, err := aio.Create(outDir + "/queries.fa.zst")
-	if err != nil {
-		return err
-	}
-	defer qout.Close()
-	for _, fa := range queries {
-		if err := fa.Write(qout); err != nil {
-			return err
-		}
-	}
-	return nil
+	return writeFasta(queries, outDir+"/queries.fa.zst")
 }
 
 // Generates dummy data for testing the distance-dump function.
@@ -154,24 +133,58 @@ func genDumpData() error {
 	c := s.mutate(a, mutNucs)
 	d := s.mutate(b, mutNucs)
 
-	out, err := aio.Create(outDir + "/dump.fa.zst")
-	if err != nil {
-		return err
+	return writeFasta([]*fasta.Fasta{
+		{Name: []byte("a"), Sequence: a},
+		{Name: []byte("b"), Sequence: b},
+		{Name: []byte("c"), Sequence: c},
+		{Name: []byte("d"), Sequence: d},
+	}, outDir+"/dump.fa.zst")
+}
+
+// Generates dummy data for testing the search function with grouping.
+func genGroupSearchData() error {
+	const (
+		nRefs  = 3
+		nParts = 5
+		seqLen = 10000
+	)
+
+	var fas []*fasta.Fasta
+	for i := range nRefs {
+		fa := &fasta.Fasta{
+			Sequence: simul.RandSeq(seqLen),
+			Name:     fmt.Appendf(nil, "ref%d", i+1),
+		}
+		fas = append(fas, splitFasta(fa, nParts)...)
 	}
-	defer out.Close()
-	if err := (&fasta.Fasta{[]byte("a"), a}).Write(out); err != nil {
-		return err
+
+	return writeFasta(fas, outDir+"/search_g.fa.zst")
+}
+
+// Generates dummy data for testing the clustering function with grouping.
+func genGroupClusterData() error {
+	const (
+		nClusters = 3
+		nElements = 3
+		nParts    = 5
+		seqLen    = 10000
+	)
+
+	var fas [][]*fasta.Fasta // Each element is one sequence's parts.
+	for i := range nClusters {
+		seq := simul.RandSeq(seqLen)
+		name := fmt.Sprint("ref", i+1)
+		for j := range nElements {
+			fa := &fasta.Fasta{
+				Sequence: simul.MutSeqPerc(seq, 1),
+				Name:     fmt.Append(nil, name, ".", j+1),
+			}
+			fas = append(fas, splitFasta(fa, nParts))
+		}
 	}
-	if err := (&fasta.Fasta{[]byte("b"), b}).Write(out); err != nil {
-		return err
-	}
-	if err := (&fasta.Fasta{[]byte("c"), c}).Write(out); err != nil {
-		return err
-	}
-	if err := (&fasta.Fasta{[]byte("d"), d}).Write(out); err != nil {
-		return err
-	}
-	return nil
+	snm.Shuffle(fas)
+
+	return writeFasta(slices.Concat(fas...), outDir+"/clust_g.fa.zst")
 }
 
 // Shuffles a slice.
@@ -197,4 +210,31 @@ func (s *snper) mutate(b []byte, n int) []byte {
 	}
 	s.p = s.p[n:]
 	return b
+}
+
+// Splits a fasta sequence into n equal parts with numbered names.
+func splitFasta(fa *fasta.Fasta, n int) []*fasta.Fasta {
+	var result []*fasta.Fasta
+	ln := len(fa.Sequence)
+	for i := range n {
+		seq := fa.Sequence[ln*i/n : ln*(i+1)/n]
+		name := fmt.Appendf(nil, "%s_%d", fa.Name, i+1)
+		result = append(result, &fasta.Fasta{name, seq})
+	}
+	return result
+}
+
+// Writes the given fasta entries to a file.
+func writeFasta(fas []*fasta.Fasta, file string) error {
+	f, err := aio.Create(file)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	for _, fa := range fas {
+		if err := fa.Write(f); err != nil {
+			return err
+		}
+	}
+	return nil
 }
