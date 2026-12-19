@@ -19,22 +19,19 @@ jobs:
     - name: Set up Go
       uses: actions/setup-go@v4
       with:
-        go-version: '1.24'
-
-    - name: Build
-      run: go build -v ./...
+        go-version: '1.27'
 
     - name: Test
       run: go test -v ./...
 
-    - name: Run Test Data (blini1)
+    - name: Integration Test (blini1)
       run: |
         rm -fr tmp
         go install -tags blini1 ./blini
         bash testdata/run_blini.sh
         go run ./testdata/test
 
-    - name: Run Test Data (blini2)
+    - name: Integration Test (blini2)
       run: |
         rm -fr tmp
         go install ./blini
@@ -42,7 +39,7 @@ jobs:
         go run ./testdata/test
         go run ./testdata/test/dump
 
-    - name: Run Test Data (experimental)
+    - name: Integration Test (experimental)
       run: |
         rm -fr tmp
         go install -tags blinix ./blini
