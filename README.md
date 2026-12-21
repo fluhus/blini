@@ -1,14 +1,15 @@
 # Blini
 
-Lightweight nucleotide sequence searching and dereplication.
+Blini is a fast, memory-efficient tool for searching, clustering, and dereplicating large collections of nucleotide sequences and genomes, including metagenome-assembled genomes (MAGs), bacterial, viral and others. It supports identity- and containment-based comparisons, multi-contig assemblies, and reusable reference sketches. It is distributed as a single executable with no runtime dependencies.
 
-## Requirements
+## Installation
 
-None.
+Blini has no external dependencies.
+
 [Download](https://github.com/fluhus/blini/releases)
 and get started!
 
-## Usage (basic)
+## Quick start
 
 ### Searching
 
@@ -77,7 +78,7 @@ with each cluster's representative first.
 The `byNumber` value is the same, with the index of each sequence
 in the input.
 
-### Distance dumping
+### Distance triangle
 
 With `-q` and `-d`, Blini prints out a pairwise distance triangle
 to the output file instead of clustering.
@@ -266,6 +267,10 @@ directory contains mock data for testing Blini.
 The tests run automatically with each push to this repository,
 but you can also run them locally.
 See the directory's README for further instructions.
+
+## Citation
+
+Consider citing [Blini's paper](https://doi.org/10.21105/joss.09494) if you find it useful!
 
 ## Join the conversation
 
