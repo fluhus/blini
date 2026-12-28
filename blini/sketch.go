@@ -21,5 +21,5 @@ func mainSketch() error {
 	}
 
 	return libblini.CreateSketchFile[hashType](
-		*rFile, *oFile, *scale, ignoreShort, groupRE)
+		*rFile, *oFile, *scale, ignoreShort, rGrouper)
 }

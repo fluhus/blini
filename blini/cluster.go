@@ -26,7 +26,8 @@ func mainCluster() error {
 		return fmt.Errorf("flag -u is for search, not for clustering")
 	}
 
-	db, err := libblini.ReadDataset[hashType](*qFile, *scale, true, ignoreShort, groupRE)
+	db, err := libblini.ReadDataset[hashType](
+		*qFile, *scale, true, ignoreShort, qGrouper)
 	if err != nil {
 		return err
 	}
@@ -54,7 +55,7 @@ func mainCluster() error {
 		// Convert group IDs to sequence IDs.
 		// In grouped mode, multiple fasta sequences get grouped into one sketch.
 		// Assumes each group's sequences are consecutive.
-		if groupRE != nil {
+		if qGrouper != nil {
 			groupMembers := groupMembership(db)
 			jsonOutput["byNumber"] = clustersToGroupMembers(clusters, groupMembers)
 

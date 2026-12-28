@@ -26,7 +26,8 @@ var (
 
 	dump        bool // An optional flag.
 	ignoreShort bool // An optional flag.
-	groupRE     *regexp.Regexp
+	qGrouper    *regexp.Regexp
+	rGrouper    *regexp.Regexp
 
 	version = "development version"
 )
@@ -71,13 +72,22 @@ func init() {
 			"Ignore sequences that are too short, rather than err")
 	}
 	if withGrouping {
-		flag.Func("g", "Group sequences by this `regular-expression`",
+		flag.Func("gq", "Group queries by this regular-expression",
 			func(s string) error {
 				re, err := regexp.Compile(s)
 				if err != nil {
 					return err
 				}
-				groupRE = re
+				qGrouper = re
+				return nil
+			})
+		flag.Func("gr", "Group references by this regular-expression",
+			func(s string) error {
+				re, err := regexp.Compile(s)
+				if err != nil {
+					return err
+				}
+				rGrouper = re
 				return nil
 			})
 	}

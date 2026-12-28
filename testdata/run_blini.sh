@@ -1,6 +1,6 @@
 # Runs Blini on the generated test data.
 
-set -e
+set -eo pipefail
 
 dir=testdata
 
@@ -16,8 +16,8 @@ if [ "$1" == "2" ] || [ "$1" == "x" ]; then
   blini -d -q $dir/dump.fa.zst -o tmp/dump.txt
 fi
 if [ "$1" == "x" ]; then
-  blini -c -g 'ref\d+' -r $dir/search_g.fa.zst -q $dir/search_g.fa.zst -o tmp/search_g.csv
-  blini -g 'ref\d+\.\d+' -q $dir/clust_g.fa.zst -o tmp/cluster_g
+  blini -c -gr 'ref\d+' -r $dir/search_g.fa.zst -q $dir/search_g.fa.zst -o tmp/search_g.csv
+  blini -gq 'ref\d+\.\d+' -q $dir/clust_g.fa.zst -o tmp/cluster_g
 fi
 
 echo "Done. You can find the results in the tmp/ directory."

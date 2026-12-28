@@ -23,7 +23,8 @@ func mainDump() error {
 		return fmt.Errorf("no output file given")
 	}
 
-	db, err := libblini.ReadDataset[hashType](*qFile, *scale, false, ignoreShort, groupRE)
+	db, err := libblini.ReadDataset[hashType](
+		*qFile, *scale, false, ignoreShort, qGrouper)
 	if err != nil {
 		return err
 	}

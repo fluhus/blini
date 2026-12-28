@@ -23,7 +23,8 @@ func mainSearch() error {
 	fmt.Fprintln(os.Stderr, "----------------")
 	fmt.Fprintln(os.Stderr, "SEARCH OPERATION")
 	fmt.Fprintln(os.Stderr, "----------------")
-	db, err := libblini.ReadDataset[hashType](*rFile, *scale, true, ignoreShort, groupRE)
+	db, err := libblini.ReadDataset[hashType](
+		*rFile, *scale, true, ignoreShort, rGrouper)
 	if err != nil {
 		return err
 	}
@@ -49,6 +50,7 @@ func mainSearch() error {
 	pt := ptimer.NewFunc(func(i int) string {
 		return fmt.Sprintf("%d (%d matches)", i, matches)
 	})
+	// TODO(amit): Group fastas by query grouper.
 	for fa, err := range fasta.File(*qFile) {
 		if err != nil {
 			return err
