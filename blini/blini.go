@@ -12,7 +12,6 @@ import (
 /*
 TODO
 - Tests for sketching and for common
-- Grouping by file, by regex?
 */
 
 var (
