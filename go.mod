@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/fluhus/biostuff v1.4.0
-	github.com/fluhus/gostuff v1.5.1-0.20261208175842-0c43f7d6fe57
+	github.com/fluhus/gostuff v1.5.1-0.20261230005458-cbfb24796564
 	golang.org/x/exp v0.0.0-20260112195511-716be5621a96
 )
 

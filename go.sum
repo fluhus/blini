@@ -1,7 +1,7 @@
 github.com/fluhus/biostuff v1.4.0 h1:nYHO0UCzsKN2s+PdniAhKCzDUK+26Id6N5cS1allOoM=
 github.com/fluhus/biostuff v1.4.0/go.mod h1:qFHJNVV9ihkV+l+yod74B3+i6Oi7Pjm6ez5gZaglGBg=
-github.com/fluhus/gostuff v1.5.1-0.20261208175842-0c43f7d6fe57 h1:CmhGgdStmqkEuQF+lhfUYG0bUCFQ+8oT24d1NDQnbE4=
-github.com/fluhus/gostuff v1.5.1-0.20261208175842-0c43f7d6fe57/go.mod h1:ZY3dPCI/XniGICqeMpyIEhh/h2meps6RApw8BRWdPss=
+github.com/fluhus/gostuff v1.5.1-0.20261230005458-cbfb24796564 h1:nR4W2v/wdVZMrQKrJ1DCdaOvgCoMs+WZjWwK+DpYMMY=
+github.com/fluhus/gostuff v1.5.1-0.20261230005458-cbfb24796564/go.mod h1:ZY3dPCI/XniGICqeMpyIEhh/h2meps6RApw8BRWdPss=
 github.com/klauspost/compress v1.20.3 h1:zWNoFqq/lSuYQRim3dUXlXeA0IqwuZGicdG5ZTfY5j4=
 github.com/klauspost/compress v1.20.3/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
 github.com/spaolacci/murmur3 v1.1.0 h1:7c1g84S4BPRrfL5Xrdp6fOJ206sU9y293DDHaoy0bLI=
