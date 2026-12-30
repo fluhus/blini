@@ -6,7 +6,9 @@ import (
 
 	"github.com/fluhus/blini/sketching"
 	"github.com/fluhus/gostuff/sets"
+	"github.com/fluhus/gostuff/snm"
 	"golang.org/x/exp/constraints"
+	"golang.org/x/exp/maps"
 )
 
 const (
@@ -38,6 +40,26 @@ func (d *Dataset[T]) Search(seq []byte, contn bool) iter.Seq[SearchResult] {
 	s := &Sketch[T]{
 		h:     sketching.Sketch[T](seq, kmerLen, d.scale),
 		ln:    len(seq),
+		scale: d.scale,
+	}
+	return d.SearchSketch(s, contn)
+}
+
+// SearchMulti sketches seqs and and looks them up in the dataset
+// as one entry.
+func (d *Dataset[T]) SearchMulti(seqs [][]byte, contn bool) iter.Seq[SearchResult] {
+	// TODO(amit): Consider moving the multi logic into sketching.Sketch.
+	// Creating a set after a set was used inside Sketch creates more hashing
+	// costs.
+	h := sets.Set[T]{}
+	ln := 0
+	for _, s := range seqs {
+		h.Add(sketching.Sketch[T](s, kmerLen, d.scale)...)
+		ln += len(s)
+	}
+	s := &Sketch[T]{
+		h:     snm.Sorted(maps.Keys(h)),
+		ln:    ln,
 		scale: d.scale,
 	}
 	return d.SearchSketch(s, contn)
