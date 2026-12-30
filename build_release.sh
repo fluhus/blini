@@ -2,7 +2,7 @@
 
 set -e
 
-VERSION=v2.0.0
+VERSION=v2.1.0
 VERSION1=v1.1.0
 
 EXE=blini
