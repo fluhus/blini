@@ -12,7 +12,7 @@ import (
 	"golang.org/x/exp/maps"
 )
 
-// Sketch returns a sketch with 1/scale kmer hashes/
+// Sketch returns a sketch with 1/scale kmer hashes.
 func Sketch[T constraints.Unsigned](seq []byte, k int, scale uint64) []T {
 	seq = bytes.ToUpper(seq)
 	hashes := make(sets.Set[T], len(seq)/int(scale))
