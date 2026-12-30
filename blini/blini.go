@@ -51,6 +51,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Blini (%s)\n\n", version)
 		fmt.Fprintln(os.Stderr, "Please select -q for clustering, -r for sketching,",
 			"or both for searching.")
+		fmt.Fprintln(os.Stderr)
 		flag.PrintDefaults()
 		os.Exit(1)
 	}
