@@ -2,14 +2,60 @@
 
 Blini is a fast, memory-efficient tool for searching, clustering, and dereplicating large collections of nucleotide sequences and genomes, including metagenome-assembled genomes (MAGs), bacterial, viral and others. It supports identity- and containment-based comparisons, multi-contig assemblies, and reusable reference sketches. It is distributed as a single executable with no runtime dependencies.
 
-## Installation
+## Quick start
 
-Blini has no external dependencies.
+### Searching
+
+```sh
+# With raw fasta
+blini -q query.fasta -r reference.fasta -o output.csv
+# Or with pre-sketched
+blini -q query.fasta -r reference.blini -o output.csv
+```
+
+### Sketching (for search)
+
+```sh
+blini -r reference.fasta -o reference.blini
+```
+
+### Clustering
+
+```sh
+blini -q input.fasta -o output_prefix
+```
+
+### Distance triangle
+
+```sh
+blini -q query.fasta -d -o output.txt
+```
+
+## Installation
 
 [Download](https://github.com/fluhus/blini/releases)
 and get started!
 
-## Quick start
+## Features
+
+- **Sequence comparison operations:** Search, cluster, and compute pairwise distances between nucleotide sequences.
+- **Fast:** Efficient sketch-based algorithms for XXL datasets, including linear-scaling clustering.
+- **Preprocessing is optional:** Search raw FASTA references with automatic, on-the-fly indexing.
+- **Multi-contig support:** Process multi-FASTA files and group contigs into genomes using regular expressions.
+- **Simple by design:** A minimal set of options and sensible defaults let you focus on your analysis, without needing to understand or configure the underlying algorithms.
+- **Runs everywhere:** Delivered as a single runnable binary with no external dependencies. Linux, Windows and Mac are supported.
+- **Programmatic access:** Use Blini's functionality directly from Go through `libblini`.
+
+### Limitations
+
+* Blini supports nucleotide sequences only.
+  Amino-acids are currently not supported.
+* Blini expects a single reference/query file with sequences.
+  Support for multiple input files will be added in the future.
+* No multi-threading at the moment.
+  Still fast, innit?
+
+## Basic usage
 
 ### Searching
 
@@ -22,6 +68,16 @@ blini -q query.fasta -r reference.fasta -o output.csv
 # Or
 blini -q query.fasta -r reference.blini -o output.csv
 ```
+
+Use `-c` to switch to measuring containment of the queries
+in the references, rather than full match.
+
+Use `-m` to set the minimal identity for a match (default 0.9).
+
+Use `-s` to set the k-mer subsampling rate,
+if using a raw fasta reference.
+
+Use `-u` to include unmatched queries in the output.
 
 **Output**
 
@@ -47,6 +103,8 @@ This makes lookup operations quicker.
 blini -r reference.fasta -o reference.blini
 ```
 
+Use `-s` to set the k-mer subsampling rate.
+
 ### Clustering
 
 With only `-q` set, Blini dereplicates (clusters) the query set.
@@ -54,6 +112,14 @@ With only `-q` set, Blini dereplicates (clusters) the query set.
 ```sh
 blini -q input.fasta -o output_prefix
 ```
+
+Use `-c` to switch to measuring containment of the cluster members
+in the representatives, rather than full match.
+
+Use `-m` to set the minimal identity with the representative
+for joining a cluster (default 0.9).
+
+Use `-s` to set the k-mer subsampling rate.
 
 The outputs are a fasta file with the representatives,
 and a JSON file with the cluster assignments (numbers are 0-based).
@@ -87,6 +153,8 @@ to the output file instead of clustering.
 blini -q query.fasta -d -o output.txt
 ```
 
+Use `-s` to set the k-mer subsampling rate.
+
 The output is a [squareform]-shaped vector of distances.
 The order is: (1,2) (1,3) ... (1,n) (2,3) (2,4) ... (2,n) ...
 (n-2,n-1) (n-2,n) (n-1,n).
@@ -113,7 +181,7 @@ The order is: (1,2) (1,3) ... (1,n) (2,3) (2,4) ... (2,n) ...
 * `-u` for search, include unmatched queries in the output.
 * `-ignore-too-short` ignore sequences with too small sketches.
 
-## Usage (advanced)
+## Advanced usage
 
 ### Choosing the scale value (`-s`)
 
@@ -128,24 +196,20 @@ This means that the scale needs to be up to `sequence length / 25`.
 The default scale of 40 is effective for sequences of length 1000 and above.
 For sequences of length 500, for example, the scale needs to be at most 20.
 
-### Parallelizing reference sketching
+Normally, the recommendation is to stick to the default.
+The cases where a different scale value should be considered are:
+1. RAM or storage become a bottleneck - consider increasing the scale.
+2. The input sequences are too short - consider decreasing the scale.
+
+### Distributing reference sketching
 
 Sketch files (`.blini`) can be concatenated
 if they were created using the same scale.
-This is equivalent to having the different original datasets sketched
+This is equivalent to having the original datasets sketched
 together in one run.
 Therefore, big reference datasets can be broken down and sketched in parallel.
-
-## Limitations
-
-* Blini supports nucleotide sequences only.
-  Amino-acids are currently not supported.
-* Blini runs on a single file with sequences,
-  where each sequence is a separate species.
-  Support for multiple files and multiple sequences per species
-  will be added in the future.
-* No multi-threading at the moment.
-  Still fast, innit?
+Alternatively, different datasets can be kept in separate files and then
+mixed-and-matched for specific tasks.
 
 ## Examples
 
