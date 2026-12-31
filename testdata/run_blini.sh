@@ -15,7 +15,7 @@ blini -r tmp/ref.blini -q $dir/queries.fa.zst -o tmp/search2_u.csv -c -u
 if [ "$1" == "2" ] || [ "$1" == "x" ]; then
   blini -d -q $dir/dump.fa.zst -o tmp/dump.txt
 fi
-if [ "$1" == "x" ]; then
+if [ "$1" == "2" ] || [ "$1" == "x" ]; then
   blini -c -gr 'ref\d+' -r $dir/search_g.fa.zst -q $dir/search_g.fa.zst -o tmp/search_g.csv
   blini -gq 'ref\d+\.\d+' -q $dir/clust_g.fa.zst -o tmp/cluster_g
 fi

@@ -38,6 +38,8 @@ jobs:
         bash testdata/run_blini.sh 2
         go run ./testdata/test
         go run ./testdata/test/dump
+        go run ./testdata/test/searchg
+        go run ./testdata/test/clusterg
 
     - name: Integration Test (experimental)
       run: |
