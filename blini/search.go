@@ -55,7 +55,6 @@ func mainSearch() error {
 	pt := ptimer.NewFunc(func(i int) string {
 		return fmt.Sprintf("%d (%d matches)", i, matches)
 	})
-	// TODO(amit): Group fastas by query grouper.
 	for g := range groupFastas(fasta.File(*qFile)) {
 		if g.err != nil {
 			return err
